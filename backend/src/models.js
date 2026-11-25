@@ -1,0 +1,34 @@
+import mongoose from 'mongoose';
+
+const { Schema, model } = mongoose;
+const userSchema = new Schema({ name: { type: String, required: true }, email: { type: String, required: true, unique: true, lowercase: true }, password: { type: String, required: true, select: false }, role: { type: String, enum: ['prosumer', 'consumer', 'admin'], default: 'consumer' }, zone: { type: String, default: 'North Loop' }, address: String, status: { type: String, default: 'ACTIVE' } }, { timestamps: true });
+const solarPlantSchema = new Schema({ user: { type: Schema.Types.ObjectId, ref: 'User', required: true }, name: String, capacityKw: Number, source: { type: String, default: 'Rooftop solar' }, location: String }, { timestamps: true });
+const smartMeterSchema = new Schema({ user: { type: Schema.Types.ObjectId, ref: 'User', required: true }, serial: { type: String, unique: true }, plant: { type: Schema.Types.ObjectId, ref: 'SolarPlant' }, zone: String }, { timestamps: true });
+const meterReadingSchema = new Schema({ meter: { type: Schema.Types.ObjectId, ref: 'SmartMeter' }, user: { type: Schema.Types.ObjectId, ref: 'User' }, generation: Number, consumption: Number, surplus: Number, gridImport: Number, gridExport: Number, voltage: Number, current: Number, power: Number, timestamp: { type: Date, default: Date.now } });
+const energyListingSchema = new Schema({ seller: { type: Schema.Types.ObjectId, ref: 'User', required: true }, availableKwh: { type: Number, required: true }, pricePerKwh: { type: Number, required: true }, zone: String, availableAt: { type: Date, default: Date.now }, expiresAt: Date, status: { type: String, default: 'AVAILABLE' }, energyType: { type: String, default: 'Solar' } }, { timestamps: true });
+const matchSchema = new Schema({ buyer: { type: Schema.Types.ObjectId, ref: 'User' }, seller: { type: Schema.Types.ObjectId, ref: 'User' }, listing: { type: Schema.Types.ObjectId, ref: 'EnergyListing' }, requestedKwh: Number, score: Number, status: { type: String, default: 'ACTIVE' } }, { timestamps: true });
+const transactionSchema = new Schema({ buyer: { type: Schema.Types.ObjectId, ref: 'User' }, seller: { type: Schema.Types.ObjectId, ref: 'User' }, listing: { type: Schema.Types.ObjectId, ref: 'EnergyListing' }, energyKwh: Number, pricePerKwh: Number, totalAmount: Number, platformFee: Number, settlementAmount: Number, status: { type: String, enum: ['PENDING', 'MATCHED', 'CONFIRMED', 'ENERGY_DELIVERED', 'SETTLED', 'CANCELLED', 'DISPUTED'], default: 'PENDING' } }, { timestamps: true });
+const settlementSchema = new Schema({ transaction: { type: Schema.Types.ObjectId, ref: 'Transaction' }, buyer: { type: Schema.Types.ObjectId, ref: 'User' }, seller: { type: Schema.Types.ObjectId, ref: 'User' }, energyKwh: Number, totalAmount: Number, platformFee: Number, settlementAmount: Number, status: String }, { timestamps: true });
+const gridZoneSchema = new Schema({ name: { type: String, unique: true }, capacityKw: Number, status: { type: String, default: 'ACTIVE' } }, { timestamps: true });
+const gridReadingSchema = new Schema({ zone: String, generation: Number, consumption: Number, gridImport: Number, gridExport: Number, load: Number, timestamp: { type: Date, default: Date.now } });
+const pricingRuleSchema = new Schema({ basePrice: { type: Number, default: 0.18 }, peakMultiplier: { type: Number, default: 1.2 }, supplyWeight: { type: Number, default: 0.35 }, demandWeight: { type: Number, default: 0.45 }, active: { type: Boolean, default: true } }, { timestamps: true });
+const priceHistorySchema = new Schema({ price: Number, demand: Number, supply: Number, timestamp: { type: Date, default: Date.now } });
+const notificationSchema = new Schema({ user: { type: Schema.Types.ObjectId, ref: 'User' }, title: String, message: String, type: { type: String, default: 'INFO' }, read: { type: Boolean, default: false } }, { timestamps: true });
+const disputeSchema = new Schema({ transaction: { type: Schema.Types.ObjectId, ref: 'Transaction' }, buyer: { type: Schema.Types.ObjectId, ref: 'User' }, seller: { type: Schema.Types.ObjectId, ref: 'User' }, reason: String, description: String, evidence: String, status: { type: String, default: 'OPEN' }, adminResponse: String, resolution: String, resolvedAt: Date }, { timestamps: true });
+const carbonCertificateSchema = new Schema({ certificateId: { type: String, unique: true }, verificationCode: { type: String, unique: true }, user: { type: Schema.Types.ObjectId, ref: 'User' }, energyKwh: Number, co2AvoidedKg: Number, source: String, verificationStatus: { type: String, default: 'SIMULATED' } }, { timestamps: true });
+
+export const User = model('User', userSchema);
+export const SolarPlant = model('SolarPlant', solarPlantSchema);
+export const SmartMeter = model('SmartMeter', smartMeterSchema);
+export const MeterReading = model('MeterReading', meterReadingSchema);
+export const EnergyListing = model('EnergyListing', energyListingSchema);
+export const Match = model('Match', matchSchema);
+export const Transaction = model('Transaction', transactionSchema);
+export const Settlement = model('Settlement', settlementSchema);
+export const GridZone = model('GridZone', gridZoneSchema);
+export const GridReading = model('GridReading', gridReadingSchema);
+export const PricingRule = model('PricingRule', pricingRuleSchema);
+export const PriceHistory = model('PriceHistory', priceHistorySchema);
+export const Notification = model('Notification', notificationSchema);
+export const Dispute = model('Dispute', disputeSchema);
+export const CarbonCertificate = model('CarbonCertificate', carbonCertificateSchema);

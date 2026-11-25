@@ -1,0 +1,7 @@
+node_modules/
+frontend/dist/
+frontend/.env
+backend/.env
+*.log
+.DS_Store
+solartrade-screenshot.png
